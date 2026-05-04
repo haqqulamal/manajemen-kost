@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { MoreHorizontal, CalendarDays, Download, MoreVertical } from 'lucide-react';
 import { Bed, Users, CreditCard } from 'lucide-react';
 import { Card, CardHeader, CardBody, StatCard, Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell, Badge } from '../components/ui';
@@ -78,6 +78,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tenants = [], loading = fa
         )}
       </div>
 
+      {/* Admin Dashboard Content */}
       {isAdmin ? (
         <>
           {/* Admin Stats Cards */}
@@ -99,6 +100,140 @@ export const Dashboard: React.FC<DashboardProps> = ({ tenants = [], loading = fa
             />
             <StatCard label="ACTIVE TENANTS" value="42" icon={Users} color="bg-amber-50 text-amber-600" />
           </div>
+
+          {/* Charts Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Card className="lg:col-span-2">
+              <CardHeader className="flex justify-between items-center">
+                <h3 className="text-lg font-heading font-bold text-slate-900">Occupancy Rate Trend</h3>
+                <button className="p-2 hover:bg-slate-50 rounded-lg transition-all text-slate-400">
+                  <MoreHorizontal size={20} />
+                </button>
+              </CardHeader>
+              <CardBody>
+                <div className="h-[300px] flex items-end justify-between px-4 pb-8 border-b border-l border-slate-100 relative">
+                  {[0, 1, 2, 3].map((i) => (
+                    <div key={i} className="absolute w-full h-[1px] bg-slate-50" style={{ bottom: `${i * 25}%` }} />
+                  ))}
+                  <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#2563eb" stopOpacity="0.2" />
+                        <stop offset="100%" stopColor="#2563eb" stopOpacity="0.0" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M0,250 C50,200 100,230 150,150 C200,100 250,150 300,80 C350,50 400,100 450,50 C500,20 550,50 600,0 V300 H0 Z"
+                      fill="url(#chartGradient)"
+                      className="transition-all duration-1000"
+                    />
+                    <path
+                      d="M0,250 C50,200 100,230 150,150 C200,100 250,150 300,80 C350,50 400,100 450,50 C500,20 550,50 600,0"
+                      stroke="#2563eb"
+                      strokeWidth="3"
+                      fill="none"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((month) => (
+                    <span key={month} className="text-[10px] font-bold text-slate-400 tracking-wider">
+                      {month}
+                    </span>
+                  ))}
+                </div>
+              </CardBody>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex justify-between items-center">
+                <h3 className="text-lg font-heading font-bold text-slate-900">Monthly Income</h3>
+                <button className="p-2 hover:bg-slate-50 rounded-lg transition-all text-slate-400">
+                  <MoreHorizontal size={20} />
+                </button>
+              </CardHeader>
+              <CardBody>
+                <div className="h-[300px] flex items-end justify-between gap-2">
+                  {[40, 55, 45, 70, 85].map((height, i) => (
+                    <div key={i} className="flex-1 flex flex-col items-center gap-4">
+                      <div
+                        className={`w-full rounded-t-lg transition-all duration-500 ${
+                          i === 4 ? 'bg-blue-600 shadow-lg shadow-blue-200' : 'bg-slate-100 group-hover:bg-blue-100'
+                        }`}
+                        style={{ height: `${height}%` }}
+                      />
+                      <span className={`text-[10px] uppercase font-bold ${i === 4 ? 'text-slate-900' : 'text-slate-400'}`}>
+                        {['Feb', 'Mar', 'Apr', 'May', 'Jun'][i]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+
+          {/* Transactions Table */}
+          <Card>
+            <CardHeader className="flex justify-between items-center">
+              <h3 className="text-lg font-heading font-bold text-slate-900">Recent Transactions</h3>
+              <button className="text-blue-600 text-sm font-semibold hover:underline">View All</button>
+            </CardHeader>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHead>
+                  <tr className="bg-slate-50/50">
+                    <TableHeaderCell>Tenant</TableHeaderCell>
+                    <TableHeaderCell>Room</TableHeaderCell>
+                    <TableHeaderCell>Date</TableHeaderCell>
+                    <TableHeaderCell>Amount</TableHeaderCell>
+                    <TableHeaderCell>Status</TableHeaderCell>
+                    <th className="px-6 py-3" />
+                  </tr>
+                </TableHead>
+                <TableBody>
+                  {mockTenants.map((tenant) => (
+                    <TableRow key={tenant.id}>
+                      <TableCell className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold overflow-hidden border border-blue-100 text-xs">
+                            {tenant.avatar ? (
+                              <img src={tenant.avatar} alt={tenant.name} className="w-full h-full object-cover" />
+                            ) : (
+                              tenant.name.split(' ').map(n => n[0]).join('')
+                            )}
+                          </div>
+                          <div>
+                            <p className="font-bold text-slate-900 text-sm">{tenant.name}</p>
+                            <p className="text-xs text-slate-500">{tenant.email}</p>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>{tenant.room}</TableCell>
+                      <TableCell>{tenant.joinDate}</TableCell>
+                      <TableCell className="font-bold text-slate-900">${(850 + (parseInt(tenant.id) * 70)).toFixed(2)}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            tenant.paymentStatus === 'Paid'
+                              ? 'success'
+                              : tenant.paymentStatus === 'Pending'
+                              ? 'warning'
+                              : 'danger'
+                          }
+                        >
+                          {tenant.paymentStatus}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="px-6 py-4 text-right">
+                        <button className="p-2 text-slate-400 hover:text-slate-900 transition-colors hover:bg-white rounded-lg border border-transparent hover:border-slate-100">
+                          <MoreVertical size={16} />
+                        </button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
         </>
       ) : (
         <>
@@ -157,142 +292,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ tenants = [], loading = fa
             </Card>
           </div>
         </>
-      )}
-
-      {isAdmin && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex justify-between items-center">
-            <h3 className="text-lg font-heading font-bold text-slate-900">Occupancy Rate Trend</h3>
-            <button className="p-2 hover:bg-slate-50 rounded-lg transition-all text-slate-400">
-              <MoreHorizontal size={20} />
-            </button>
-          </CardHeader>
-          <CardBody>
-            <div className="h-[300px] flex items-end justify-between px-4 pb-8 border-b border-l border-slate-100 relative">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="absolute w-full h-[1px] bg-slate-50" style={{ bottom: `${i * 25}%` }} />
-              ))}
-              <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2563eb" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#2563eb" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0,250 C50,200 100,230 150,150 C200,100 250,150 300,80 C350,50 400,100 450,50 C500,20 550,50 600,0 V300 H0 Z"
-                  fill="url(#chartGradient)"
-                  className="transition-all duration-1000"
-                />
-                <path
-                  d="M0,250 C50,200 100,230 150,150 C200,100 250,150 300,80 C350,50 400,100 450,50 C500,20 550,50 600,0"
-                  stroke="#2563eb"
-                  strokeWidth="3"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-              </svg>
-              {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((month) => (
-                <span key={month} className="text-[10px] font-bold text-slate-400 tracking-wider">
-                  {month}
-                </span>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex justify-between items-center">
-            <h3 className="text-lg font-heading font-bold text-slate-900">Monthly Income</h3>
-            <button className="p-2 hover:bg-slate-50 rounded-lg transition-all text-slate-400">
-              <MoreHorizontal size={20} />
-            </button>
-          </CardHeader>
-          <CardBody>
-            <div className="h-[300px] flex items-end justify-between gap-2">
-              {[40, 55, 45, 70, 85].map((height, i) => (
-                <div key={i} className="flex-1 flex flex-col items-center gap-4">
-                  <div
-                    className={`w-full rounded-t-lg transition-all duration-500 ${
-                      i === 4 ? 'bg-blue-600 shadow-lg shadow-blue-200' : 'bg-slate-100 group-hover:bg-blue-100'
-                    }`}
-                    style={{ height: `${height}%` }}
-                  />
-                  <span className={`text-[10px] uppercase font-bold ${i === 4 ? 'text-slate-900' : 'text-slate-400'}`}>
-                    {['Feb', 'Mar', 'Apr', 'May', 'Jun'][i]}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </CardBody>
-        </Card>
-      </div>
-
-      {/* Transactions Table */}
-      <Card>
-        <CardHeader className="flex justify-between items-center">
-          <h3 className="text-lg font-heading font-bold text-slate-900">Recent Transactions</h3>
-          <button className="text-blue-600 text-sm font-semibold hover:underline">View All</button>
-        </CardHeader>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHead>
-              <tr className="bg-slate-50/50">
-                <TableHeaderCell>Tenant</TableHeaderCell>
-                <TableHeaderCell>Room</TableHeaderCell>
-                <TableHeaderCell>Date</TableHeaderCell>
-                <TableHeaderCell>Amount</TableHeaderCell>
-                <TableHeaderCell>Status</TableHeaderCell>
-                <th className="px-6 py-3" />
-              </tr>
-            </TableHead>
-            <TableBody>
-              {mockTenants.map((tenant) => (
-                <TableRow key={tenant.id}>
-                  <TableCell className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 font-bold overflow-hidden border border-blue-100 text-xs">
-                        {tenant.avatar ? (
-                          <img src={tenant.avatar} alt={tenant.name} className="w-full h-full object-cover" />
-                        ) : (
-                          tenant.name.split(' ').map(n => n[0]).join('')
-                        )}
-                      </div>
-                      <div>
-                        <p className="font-bold text-slate-900 text-sm">{tenant.name}</p>
-                        <p className="text-xs text-slate-500">{tenant.email}</p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>{tenant.room}</TableCell>
-                  <TableCell>{tenant.joinDate}</TableCell>
-                  <TableCell className="font-bold text-slate-900">${(850 + (parseInt(tenant.id) * 70)).toFixed(2)}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        tenant.paymentStatus === 'Paid'
-                          ? 'success'
-                          : tenant.paymentStatus === 'Pending'
-                          ? 'warning'
-                          : 'danger'
-                      }
-                    >
-                      {tenant.paymentStatus}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="px-6 py-4 text-right">
-                    <button className="p-2 text-slate-400 hover:text-slate-900 transition-colors hover:bg-white rounded-lg border border-transparent hover:border-slate-100">
-                      <MoreVertical size={16} />
-                    </button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </Card>
-        </div>
       )}
     </div>
   );
