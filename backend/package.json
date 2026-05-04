@@ -1,0 +1,31 @@
+{
+  "name": "boarding-house-api",
+  "version": "1.0.0",
+  "description": "Express API for boarding house management system",
+  "main": "dist/server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --loader tsx src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "db:setup": "node src/database/setup.ts"
+  },
+  "keywords": ["boarding-house", "management", "api"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.6.5",
+    "jsonwebtoken": "^9.1.2",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.3.1",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.10.6",
+    "@types/jsonwebtoken": "^9.0.7",
+    "tsx": "^4.7.0"
+  }
+}
