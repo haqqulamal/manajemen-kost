@@ -3,6 +3,7 @@ import { MoreHorizontal, CalendarDays, Download, MoreVertical } from 'lucide-rea
 import { Bed, Users, CreditCard } from 'lucide-react';
 import { Card, CardHeader, CardBody, StatCard, Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell, Badge } from '../components/ui';
 import { Tenant } from '../types';
+import { useAuth } from '../context';
 
 interface DashboardProps {
   tenants?: Tenant[];
@@ -10,6 +11,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ tenants = [], loading = false }) => {
+  const { isAdmin, user } = useAuth();
   const mockTenants = tenants.length > 0 ? tenants : [
     {
       id: '1',
@@ -53,42 +55,111 @@ export const Dashboard: React.FC<DashboardProps> = ({ tenants = [], loading = fa
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
-          <h2 className="text-3xl font-heading font-bold text-slate-900 tracking-tight">Dashboard Overview</h2>
-          <p className="text-slate-500 mt-2 text-lg">Welcome back. Here's what's happening at KostConnect today.</p>
+          <h2 className="text-3xl font-heading font-bold text-slate-900 tracking-tight">
+            {isAdmin ? 'Dashboard Overview' : `Welcome, ${user?.name}`}
+          </h2>
+          <p className="text-slate-500 mt-2 text-lg">
+            {isAdmin 
+              ? "Here's what's happening at KostConnect today."
+              : 'Here are your personal booking details'}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm text-sm font-semibold hover:bg-slate-50 transition-all font-heading">
-            <CalendarDays size={18} />
-            This Month
-          </button>
-          <button className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm text-sm font-semibold hover:bg-slate-50 transition-all font-heading">
-            <Download size={18} />
-            Export
-          </button>
-        </div>
+        {isAdmin && (
+          <div className="flex items-center gap-3">
+            <button className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm text-sm font-semibold hover:bg-slate-50 transition-all font-heading">
+              <CalendarDays size={18} />
+              This Month
+            </button>
+            <button className="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl shadow-sm text-sm font-semibold hover:bg-slate-50 transition-all font-heading">
+              <Download size={18} />
+              Export
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="TOTAL ROOMS" value="50" icon={Bed} color="bg-blue-50 text-blue-600" />
-        <StatCard
-          label="OCCUPIED ROOMS"
-          value="42"
-          icon={Users}
-          color="bg-green-50 text-green-600"
-          badge={{ text: '84% Rate', color: 'bg-green-100 text-green-700' }}
-        />
-        <StatCard
-          label="MONTHLY REVENUE"
-          value="$4,200"
-          icon={CreditCard}
-          color="bg-blue-600 text-white"
-          trend={{ text: '5.2%', up: true }}
-        />
-        <StatCard label="ACTIVE TENANTS" value="42" icon={Users} color="bg-amber-50 text-amber-600" />
-      </div>
+      {isAdmin ? (
+        <>
+          {/* Admin Stats Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <StatCard label="TOTAL ROOMS" value="50" icon={Bed} color="bg-blue-50 text-blue-600" />
+            <StatCard
+              label="OCCUPIED ROOMS"
+              value="42"
+              icon={Users}
+              color="bg-green-50 text-green-600"
+              badge={{ text: '84% Rate', color: 'bg-green-100 text-green-700' }}
+            />
+            <StatCard
+              label="MONTHLY REVENUE"
+              value="$4,200"
+              icon={CreditCard}
+              color="bg-blue-600 text-white"
+              trend={{ text: '5.2%', up: true }}
+            />
+            <StatCard label="ACTIVE TENANTS" value="42" icon={Users} color="bg-amber-50 text-amber-600" />
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Tenant Personal Info */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <h3 className="text-lg font-heading font-bold text-slate-900">Your Room Details</h3>
+              </CardHeader>
+              <CardBody>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <span className="text-slate-600">Room Unit</span>
+                    <span className="font-heading font-semibold text-slate-900">Unit 204</span>
+                  </div>
+                  <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <span className="text-slate-600">Type</span>
+                    <span className="font-heading font-semibold text-slate-900">1 Bedroom</span>
+                  </div>
+                  <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <span className="text-slate-600">Monthly Rent</span>
+                    <span className="font-heading font-semibold text-slate-900">$1,850</span>
+                  </div>
+                  <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+                    <span className="text-slate-600">Size</span>
+                    <span className="font-heading font-semibold text-slate-900">650 sqft</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-600">Amenities</span>
+                    <span className="font-heading font-semibold text-slate-900">1 Bed, 1 Bath</span>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
 
-      {/* Charts Section */}
+            <Card>
+              <CardHeader>
+                <h3 className="text-lg font-heading font-bold text-slate-900">Payment Status</h3>
+              </CardHeader>
+              <CardBody>
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-slate-600">Outstanding Balance</span>
+                      <span className="font-heading font-bold text-lg text-amber-600">$0</span>
+                    </div>
+                    <div className="w-full bg-slate-100 rounded-full h-2">
+                      <div className="bg-green-500 h-2 rounded-full" style={{ width: '100%' }}></div>
+                    </div>
+                  </div>
+                  <div className="pt-4 border-t border-slate-100">
+                    <Badge label="All Paid" color="bg-green-100 text-green-700" />
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+          </div>
+        </>
+      )}
+
+      {isAdmin && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
           <CardHeader className="flex justify-between items-center">
@@ -221,6 +292,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ tenants = [], loading = fa
           </Table>
         </div>
       </Card>
+        </>
+      )}
     </div>
   );
 };

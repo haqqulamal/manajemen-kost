@@ -5,10 +5,10 @@
   "main": "dist/server.js",
   "type": "module",
   "scripts": {
-    "dev": "node --loader tsx src/server.ts",
+    "dev": "node --import tsx src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "db:setup": "node src/database/setup.ts"
+    "db:setup": "node --import tsx src/setup.ts"
   },
   "keywords": ["boarding-house", "management", "api"],
   "author": "",
@@ -16,7 +16,7 @@
   "dependencies": {
     "express": "^4.18.2",
     "mysql2": "^3.6.5",
-    "jsonwebtoken": "^9.1.2",
+    "jsonwebtoken": "^9.0.2",
     "bcryptjs": "^2.4.3",
     "dotenv": "^16.3.1",
     "cors": "^2.8.5"

@@ -1,4 +1,5 @@
 import { pool } from './database.js';
+import bcrypt from 'bcryptjs';
 
 export async function setupDatabase() {
   const connection = await pool.getConnection();
@@ -116,7 +117,6 @@ async function seedDatabase(connection: any) {
     }
 
     // Hash for password 'admin123'
-    const bcrypt = require('bcryptjs');
     const adminPassword = await bcrypt.hash('admin123', 10);
     const tenantPassword = await bcrypt.hash('tenant123', 10);
 
@@ -209,6 +209,7 @@ async function seedDatabase(connection: any) {
         sqft: 420,
         bed: 1,
         bath: 1,
+        image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=800',
       },
     ];
 
@@ -224,7 +225,7 @@ async function seedDatabase(connection: any) {
           room.sqft,
           room.bed,
           room.bath,
-          room.image,
+          room.image || null,
           room.tenant_id || null,
         ]
       );

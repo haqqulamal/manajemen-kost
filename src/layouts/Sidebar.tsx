@@ -1,23 +1,25 @@
 import React from 'react';
-import { Bed, LayoutDashboard, Users, CreditCard, Wrench, BarChart3, Settings, HelpCircle, Plus } from 'lucide-react';
+import { Bed, LayoutDashboard, Users, CreditCard, Wrench, BarChart3, Settings, HelpCircle, Plus, Bell } from 'lucide-react';
 import { View } from '../types';
+import { useAuth } from '../context';
 
 export interface NavItem {
   view: View;
   icon: React.ComponentType<any>;
   label: string;
+  adminOnly?: boolean;
 }
 
-export const navItems: NavItem[] = [
+const allNavItems: NavItem[] = [
   { view: View.DASHBOARD, icon: LayoutDashboard, label: 'Dashboard' },
-  { view: View.ROOMS, icon: Bed, label: 'Rooms' },
-  { view: View.TENANTS, icon: Users, label: 'Tenants' },
-  { view: View.PAYMENTS, icon: CreditCard, label: 'Payments' },
-  { view: View.MAINTENANCE, icon: Wrench, label: 'Maintenance' },
-  { view: View.REPORTS, icon: BarChart3, label: 'Reports' },
+  { view: View.ROOMS, icon: Bed, label: 'Rooms', adminOnly: true },
+  { view: View.TENANTS, icon: Users, label: 'Tenants', adminOnly: true },
+  { view: View.PAYMENTS, icon: CreditCard, label: 'Payments', adminOnly: true },
+  { view: View.MAINTENANCE, icon: Wrench, label: 'Maintenance', adminOnly: true },
+  { view: View.REPORTS, icon: BarChart3, label: 'Reports', adminOnly: true },
 ];
 
-export const bottomNavItems: NavItem[] = [
+const bottomNavItems: NavItem[] = [
   { view: View.SETTINGS, icon: Settings, label: 'Settings' },
   { view: View.HELP, icon: HelpCircle, label: 'Help Center' },
 ];
@@ -28,6 +30,11 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeView, onNavigate }) => {
+  const { isAdmin } = useAuth();
+
+  // Filter nav items based on role
+  const navItems = allNavItems.filter(item => !item.adminOnly || isAdmin);
+
   const NavItemComponent = ({ view, icon: Icon, label }: NavItem) => (
     <button
       onClick={() => onNavigate(view)}
@@ -51,14 +58,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onNavigate }) => {
           </div>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight text-blue-600 font-heading">StayManage</h1>
-            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Admin Portal</p>
+            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+              {isAdmin ? 'Admin Portal' : 'Tenant Portal'}
+            </p>
           </div>
         </div>
 
-        <button className="mx-4 mb-6 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-heading text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-md active:scale-95">
-          <Plus size={18} />
-          Add New Booking
-        </button>
+        {isAdmin && (
+          <button className="mx-4 mb-6 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-heading text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-md active:scale-95">
+            <Plus size={18} />
+            Add New Booking
+          </button>
+        )}
 
         <nav className="px-3 space-y-1">
           {navItems.map((item) => (
