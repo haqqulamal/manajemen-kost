@@ -1,0 +1,6 @@
+{
+  "name": "StayManage Admin Portal",
+  "description": "A streamlined property management application for admins and tenants, featuring dashboard overviews, room management, and payment tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
