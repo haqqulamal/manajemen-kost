@@ -160,7 +160,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tenants = [], loading = fa
       )}
 
       {isAdmin && (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
           <CardHeader className="flex justify-between items-center">
             <h3 className="text-lg font-heading font-bold text-slate-900">Occupancy Rate Trend</h3>
@@ -292,7 +292,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tenants = [], loading = fa
           </Table>
         </div>
       </Card>
-        </>
+        </div>
       )}
     </div>
   );
